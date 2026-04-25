@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AR Traffic Severity - Feature Importance</title>
+
+    <!-- A-Frame -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aframe/1.4.0/aframe.min.js"></script>
+    <!-- AR.js for A-Frame -->
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { overflow: hidden; font-family: sans-serif; background: #000; }
+
+      #info-overlay {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(transparent, rgba(0,0,0,0.85));
+        color: #fff;
+        padding: 18px 20px 24px;
+        z-index: 9999;
+        pointer-events: none;
+      }
+      #info-overlay h2 {
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        color: #ff6b35;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+      #info-overlay p {
+        font-size: 12px;
+        color: #ccc;
+        line-height: 1.5;
+      }
+      #info-overlay .metrics {
+        display: flex;
+        gap: 18px;
+        margin-top: 8px;
+      }
+      #info-overlay .metric {
+        text-align: center;
+      }
+      #info-overlay .metric span {
+        display: block;
+        font-size: 18px;
+        font-weight: 800;
+        color: #4ecdc4;
+      }
+      #info-overlay .metric label {
+        font-size: 10px;
+        color: #aaa;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      #scan-hint {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(0,0,0,0.7);
+        color: #fff;
+        padding: 16px 24px;
+        border-radius: 12px;
+        text-align: center;
+        font-size: 14px;
+        z-index: 9999;
+        border: 1px solid rgba(255,107,53,0.5);
+        transition: opacity 0.5s;
+      }
+      #scan-hint.hidden { opacity: 0; pointer-events: none; }
+      #scan-hint .icon { font-size: 36px; margin-bottom: 8px; }
+    </style>
+  </head>
+
+  <body>
+
+    <!-- Overlay UI -->
+    <div id="info-overlay">
+      <h2>🚦 Traffic Accident Severity Predictor — Santa Clara County</h2>
+      <p>Random Forest · 24,152 records · 5.12% high-severity class · Feature importance (permutation, F1 drop)</p>
+      <div class="metrics">
+        <div class="metric"><span>0.3206</span><label>F1 Score</label></div>
+        <div class="metric"><span>0.8184</span><label>ROC-AUC</label></div>
+        <div class="metric"><span>80</span><label>True Positives</label></div>
+        <div class="metric"><span>18.5:1</span><label>Class Imbalance</label></div>
+      </div>
+    </div>
+
+    <div id="scan-hint">
+      <div class="icon">📷</div>
+      <div>Point camera at the<br><strong>HIRO marker</strong> to see AR</div>
+    </div>
+
+    <a-scene
+      embedded
+      arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono_and_matrix; matrixCodeType: 3x3;"
+      renderer="logarithmicDepthBuffer: true; antialias: true;"
+      vr-mode-ui="enabled: false"
+      loading-screen="enabled: false"
+    >
+      <!-- ===================== HIRO MARKER ===================== -->
+      <a-marker preset="hiro" id="hiro-marker">
+
+        <!-- TITLE TEXT -->
+        <a-text
+          value="TRAFFIC SEVERITY\nFEATURE IMPORTANCE"
+          align="center"
+          color="#ff6b35"
+          width="3"
+          position="0 2.8 0"
+          rotation="-90 0 0"
+          font="https://cdn.aframe.io/fonts/Exo2Bold.fnt"
+        ></a-text>
+
+        <!-- SUBTITLE -->
+        <a-text
+          value="Random Forest | Santa Clara County"
+          align="center"
+          color="#ffffff"
+          width="2.2"
+          position="0 2.3 0"
+          rotation="-90 0 0"
+        ></a-text>
+
+        <!-- ======= BAR 1: COLLISIONTYPE (0.0785) — tallest, red ======= -->
+        <a-box
+          position="-2.1 0.785 0"
+          width="0.32" height="1.57" depth="0.32"
+          color="#e63946"
+          animation="property: scale; from: 0 1 0; to: 1 1 1; dur: 800; easing: easeOutBounce; delay: 100"
+        ></a-box>
+        <a-text value="COLLISION\nTYPE\n0.0785" align="center" color="#fff" width="1.2"
+          position="-2.1 1.7 0" rotation="-90 0 0"></a-text>
+
+        <!-- ======= BAR 2: AGERANGE (0.0187) ======= -->
+        <a-box
+          position="-1.4 0.1875 0"
+          width="0.32" height="0.375" depth="0.32"
+          color="#f4a261"
+          animation="property: scale; from: 0 1 0; to: 1 1 1; dur: 800; easing: easeOutBounce; delay: 200"
+        ></a-box>
+        <a-text value="AGE\nRANGE\n0.0187" align="center" color="#fff" width="1.2"
+          position="-1.4 0.55 0" rotation="-90 0 0"></a-text>
+
+        <!-- ======= BAR 3: LIGHTING (0.0182) ======= -->
+        <a-box
+          position="-0.7 0.182 0"
+          width="0.32" height="0.364" depth="0.32"
+          color="#e9c46a"
+          animation="property: scale; from: 0 1 0; to: 1 1 1; dur: 800; easing: easeOutBounce; delay: 300"
+        ></a-box>
+        <a-text value="LIGHT-\nING\n0.0182" align="center" color="#fff" width="1.2"
+          position="-0.7 0.55 0" rotation="-90 0 0"></a-text>
+
+        <!-- ======= BAR 4: VEHICLEPARTYCATEGORY (0.0116) ======= -->
+        <a-box
+          position="0 0.116 0"
+          width="0.32" height="0.232" depth="0.32"
+          color="#2a9d8f"
+          animation="property: scale; from: 0 1 0; to: 1 1 1; dur: 800; easing: easeOutBounce; delay: 400"
+        ></a-box>
+        <a-text value="VEHICLE\nCATEGORY\n0.0116" align="center" color="#fff" width="1.2"
+          position="0 0.5 0" rotation="-90 0 0"></a-text>
+
+        <!-- ======= BAR 5: MONTH (0.0068) ======= -->
+        <a-box
+          position="0.7 0.068 0"
+          width="0.32" height="0.136" depth="0.32"
+          color="#4ecdc4"
+          animation="property: scale; from: 0 1 0; to: 1 1 1; dur: 800; easing: easeOutBounce; delay: 500"
+        ></a-box>
+        <a-text value="MONTH\n0.0068" align="center" color="#fff" width="1.2"
+          position="0.7 0.42 0" rotation="-90 0 0"></a-text>
+
+        <!-- ======= BAR 6: IS_WEEKEND (0.0046) ======= -->
+        <a-box
+          position="1.4 0.046 0"
+          width="0.32" height="0.092" depth="0.32"
+          color="#457b9d"
+          animation="property: scale; from: 0 1 0; to: 1 1 1; dur: 800; easing: easeOutBounce; delay: 600"
+        ></a-box>
+        <a-text value="IS\nWEEKEND\n0.0046" align="center" color="#fff" width="1.2"
+          position="1.4 0.38 0" rotation="-90 0 0"></a-text>
+
+        <!-- ======= BAR 7: TIME_OF_DAY (0.0035) ======= -->
+        <a-box
+          position="2.1 0.035 0"
+          width="0.32" height="0.07" depth="0.32"
+          color="#a8dadc"
+          animation="property: scale; from: 0 1 0; to: 1 1 1; dur: 800; easing: easeOutBounce; delay: 700"
+        ></a-box>
+        <a-text value="TIME\nOF DAY\n0.0035" align="center" color="#fff" width="1.2"
+          position="2.1 0.36 0" rotation="-90 0 0"></a-text>
+
+        <!-- BASE PLATFORM -->
+        <a-box
+          position="0 -0.05 0"
+          width="5.2" height="0.06" depth="1.2"
+          color="#1d3557"
+          opacity="0.9"
+        ></a-box>
+
+        <!-- X-AXIS LABEL -->
+        <a-text
+          value="← Features ranked by Permutation Importance (F1 drop) →"
+          align="center"
+          color="#aaaaaa"
+          width="4"
+          position="0 -0.25 0"
+          rotation="-90 0 0"
+        ></a-text>
+
+        <!-- MODEL RESULT PANEL (floating behind bars) -->
+        <a-plane
+          position="0 1.5 -0.9"
+          width="4.8" height="1.2"
+          color="#1d3557"
+          opacity="0.85"
+          rotation="0 0 0"
+        ></a-plane>
+        <a-text
+          value="Best Model: Random Forest  |  F1: 0.3206  |  AUC: 0.8184\nThreshold: 0.55  |  TP: 80  |  FP: 172  |  Recall: 32.4%\nGroup 06 · DATA245 · SJSU · Spring 2025"
+          align="center"
+          color="#4ecdc4"
+          width="4.2"
+          position="0 1.5 -0.85"
+          rotation="0 0 0"
+        ></a-plane>
+
+        <!-- Floating sphere accent -->
+        <a-sphere
+          position="-2.1 2.2 0"
+          radius="0.12"
+          color="#e63946"
+          animation="property: position; from: -2.1 2.2 0; to: -2.1 2.5 0; dur: 1200; dir: alternate; loop: true; easing: easeInOutSine"
+        ></a-sphere>
+
+      </a-marker>
+
+      <!-- Camera -->
+      <a-entity camera></a-entity>
+    </a-scene>
+
+    <script>
+      // Hide scan hint when marker is found
+      const marker = document.getElementById('hiro-marker');
+      const hint = document.getElementById('scan-hint');
+
+      marker.addEventListener('markerFound', () => {
+        hint.classList.add('hidden');
+      });
+      marker.addEventListener('markerLost', () => {
+        hint.classList.remove('hidden');
+      });
+    </script>
+
+  </body>
+</html>
